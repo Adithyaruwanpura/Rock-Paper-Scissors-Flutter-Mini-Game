@@ -1,0 +1,208 @@
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:confetti/confetti.dart';
+import '../widgets/score_card.dart';
+import '../widgets/game_button.dart';
+
+class GameScreen extends StatefulWidget {
+  const GameScreen({super.key});
+
+  @override
+  State<GameScreen> createState() => _GameScreenState();
+}
+
+class _GameScreenState extends State<GameScreen> {
+  final List<String> choices = ['🪨', '📄', '✂️'];
+  final AudioPlayer audioPlayer = AudioPlayer();
+  late ConfettiController confettiController;
+
+  String userChoice = '';
+  String computerChoice = '';
+  String result = 'Make your move!';
+
+  int userScore = 0;
+  int computerScore = 0;
+  final int bestOf = 5; // Best of 5 mode
+
+  @override
+  void initState() {
+    super.initState();
+    confettiController = ConfettiController(
+      duration: const Duration(seconds: 1),
+    );
+  }
+
+  void playGame(String choice) async {
+    final random = Random();
+    String compChoice = choices[random.nextInt(3)];
+
+    setState(() {
+      userChoice = choice;
+      computerChoice = compChoice;
+      result = determineWinner(choice, compChoice);
+    });
+
+    // Play sound
+    String soundFile = 'assets/sounds/draw.mp3';
+    if (result.contains("Win")) {
+      soundFile = 'assets/sounds/win.mp3';
+    } else if (result.contains("Computer"))
+      soundFile = 'assets/sounds/lose.mp3';
+
+    await audioPlayer.play(AssetSource(soundFile));
+
+    // Trigger confetti on user win
+    if (result.contains("Win")) confettiController.play();
+
+    // Check best of 5
+    if (userScore == (bestOf / 2).ceil() ||
+        computerScore == (bestOf / 2).ceil()) {
+      setState(() {
+        result = userScore > computerScore
+            ? "You Won the Match! 🎉"
+            : "Computer Won the Match! 🤖";
+      });
+    }
+  }
+
+  String determineWinner(String user, String computer) {
+    if (user == computer) return "It's a Draw!";
+    if ((user == '🪨' && computer == '✂️') ||
+        (user == '📄' && computer == '🪨') ||
+        (user == '✂️' && computer == '📄')) {
+      userScore++;
+      return "You Win!";
+    } else {
+      computerScore++;
+      return "Computer Wins!";
+    }
+  }
+
+  void resetGame() {
+    setState(() {
+      userScore = 0;
+      computerScore = 0;
+      userChoice = '';
+      computerChoice = '';
+      result = 'Game Reset! Make your move!';
+    });
+    confettiController.stop();
+  }
+
+  @override
+  void dispose() {
+    confettiController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF4e73df), Color(0xFF1cc88a)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  const Text(
+                    "Rock Paper Scissors",
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+
+                  ScoreCard(userScore: userScore, computerScore: computerScore),
+
+                  Column(
+                    children: [
+                      Text(
+                        "You: $userChoice",
+                        style: const TextStyle(
+                          fontSize: 40,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        "Computer: $computerChoice",
+                        style: const TextStyle(
+                          fontSize: 40,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 500),
+                    child: Text(
+                      result,
+                      key: ValueKey(result),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: choices
+                        .map(
+                          (c) => GameButton(emoji: c, onTap: () => playGame(c)),
+                        )
+                        .toList(),
+                  ),
+
+                  ElevatedButton(
+                    onPressed: resetGame,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 40,
+                        vertical: 15,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: const Text(
+                      "Reset Game",
+                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          // Confetti
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple,
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

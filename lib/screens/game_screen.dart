@@ -52,14 +52,17 @@ class _GameScreenState extends State<GameScreen> {
 
     // Play sound
     String soundFile = 'assets/sounds/draw.mp3';
-    if (result.contains("Win"))
+    if (result.contains("Win")) {
       soundFile = 'assets/sounds/win.mp3';
-    else if (result.contains("Computer"))
+    } else if (result.contains("Computer")) {
       soundFile = 'assets/sounds/lose.mp3';
+    }
     await audioPlayer.play(AssetSource(soundFile));
 
     // Confetti on user win
-    if (result.contains("Win")) confettiController.play();
+    if (result.contains("Win")) {
+      confettiController.play();
+    }
 
     // Check best-of-5
     if (userScore == (bestOf / 2).ceil() ||
@@ -73,7 +76,9 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   String determineWinner(String user, String computer) {
-    if (user == computer) return "It's a Draw!";
+    if (user == computer) {
+      return "It's a Draw!";
+    }
     if ((user == '🪨' && computer == '✂️') ||
         (user == '📄' && computer == '🪨') ||
         (user == '✂️' && computer == '📄')) {

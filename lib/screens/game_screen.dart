@@ -51,11 +51,11 @@ class _GameScreenState extends State<GameScreen> {
     });
 
     // Play sound
-    String soundFile = 'assets/sounds/draw.mp3';
+    String soundFile = 'sounds/draw.mp3';
     if (result.contains("Win")) {
-      soundFile = 'assets/sounds/win.mp3';
+      soundFile = 'sounds/win.mp3';
     } else if (result.contains("Computer")) {
-      soundFile = 'assets/sounds/lose.mp3';
+      soundFile = 'sounds/lose.mp3';
     }
     await audioPlayer.play(AssetSource(soundFile));
 

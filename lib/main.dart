@@ -24,37 +24,39 @@ class RockPaperScissors extends StatefulWidget {
   State<RockPaperScissors> createState() => _RockPaperScissorsState();
 }
 
-class _RockPaperScissorsState extends State<RockPaperScissors> {
-  final List<String> choices = ['Rock', 'Paper', 'Scissors'];
+class _RockPaperScissorsState extends State<RockPaperScissors>
+    with SingleTickerProviderStateMixin {
+  final List<String> choices = ['🪨', '📄', '✂️'];
 
   String userChoice = '';
   String computerChoice = '';
-  String result = '';
+  String result = 'Make your move!';
 
   int userScore = 0;
   int computerScore = 0;
 
   void playGame(String choice) {
     final random = Random();
+    String compChoice = choices[random.nextInt(3)];
 
     setState(() {
       userChoice = choice;
-      computerChoice = choices[random.nextInt(3)];
-      result = determineWinner(userChoice, computerChoice);
+      computerChoice = compChoice;
+      result = determineWinner(choice, compChoice);
     });
   }
 
   String determineWinner(String user, String computer) {
     if (user == computer) {
       return "It's a Draw!";
-    } else if ((user == 'Rock' && computer == 'Scissors') ||
-        (user == 'Paper' && computer == 'Rock') ||
-        (user == 'Scissors' && computer == 'Paper')) {
+    } else if ((user == '🪨' && computer == '✂️') ||
+        (user == '📄' && computer == '🪨') ||
+        (user == '✂️' && computer == '📄')) {
       userScore++;
-      return "You Win!";
+      return "You Win! 🎉";
     } else {
       computerScore++;
-      return "Computer Wins!";
+      return "Computer Wins! 🤖";
     }
   }
 
@@ -64,88 +66,79 @@ class _RockPaperScissorsState extends State<RockPaperScissors> {
       computerScore = 0;
       userChoice = '';
       computerChoice = '';
-      result = '';
+      result = 'Game Reset! Make your move!';
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
-
-      appBar: AppBar(
-        backgroundColor: Colors.blue,
-        elevation: 4,
-        centerTitle: true,
-        title: const Text(
-          "Rock Paper Scissors",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.w500,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF4e73df), Color(0xFF1cc88a)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-      ),
-
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
+        child: SafeArea(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               const Text(
-                "Score",
-                style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 10),
-
-              Text("You: $userScore", style: const TextStyle(fontSize: 18)),
-              Text(
-                "Computer: $computerScore",
-                style: const TextStyle(fontSize: 18),
-              ),
-
-              const SizedBox(height: 40),
-
-              Text("Your Choice: $userChoice"),
-              Text("Computer Choice: $computerChoice"),
-
-              const SizedBox(height: 30),
-
-              Text(
-                result.isEmpty ? "Game Reset. Make your move!" : result,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
+                "Rock Paper Scissors",
+                style: TextStyle(
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
 
-              const SizedBox(height: 40),
+              _buildScoreCard(),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              Column(
                 children: [
-                  _buildGameButton("Rock"),
-                  _buildGameButton("Paper"),
-                  _buildGameButton("Scissors"),
+                  Text(
+                    "You: $userChoice",
+                    style: const TextStyle(fontSize: 40, color: Colors.white),
+                  ),
+                  Text(
+                    "Computer: $computerChoice",
+                    style: const TextStyle(fontSize: 40, color: Colors.white),
+                  ),
                 ],
               ),
 
-              const SizedBox(height: 60),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 500),
+                child: Text(
+                  result,
+                  key: ValueKey(result),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: choices
+                    .map((choice) => _buildGameButton(choice))
+                    .toList(),
+              ),
 
               ElevatedButton(
                 onPressed: resetGame,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  elevation: 6,
+                  backgroundColor: Colors.redAccent,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 40,
                     vertical: 15,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(30),
                   ),
                 ),
                 child: const Text(
@@ -160,18 +153,47 @@ class _RockPaperScissorsState extends State<RockPaperScissors> {
     );
   }
 
-  Widget _buildGameButton(String text) {
-    return ElevatedButton(
-      onPressed: () => playGame(text),
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.blue,
-        elevation: 6,
-        padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+  Widget _buildScoreCard() {
+    return Card(
+      elevation: 8,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+        child: Column(
+          children: [
+            const Text(
+              "Score",
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 10),
+            Text("You: $userScore", style: const TextStyle(fontSize: 18)),
+            Text(
+              "Computer: $computerScore",
+              style: const TextStyle(fontSize: 18),
+            ),
+          ],
+        ),
       ),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 16, color: Colors.white),
+    );
+  }
+
+  Widget _buildGameButton(String emoji) {
+    return GestureDetector(
+      onTap: () => playGame(emoji),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          shape: BoxShape.circle,
+          boxShadow: const [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 8,
+              offset: Offset(2, 4),
+            ),
+          ],
+        ),
+        child: Text(emoji, style: const TextStyle(fontSize: 30)),
       ),
     );
   }

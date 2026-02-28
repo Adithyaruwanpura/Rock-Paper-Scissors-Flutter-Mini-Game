@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../widgets/score_card.dart';
 import '../widgets/game_button.dart';
+import '../utils/leaderboard.dart';
 
 class GameScreen extends StatefulWidget {
   final VoidCallback toggleTheme;
@@ -30,6 +31,7 @@ class _GameScreenState extends State<GameScreen> {
 
   int userScore = 0;
   int computerScore = 0;
+  int winStreak = 0;
   final int bestOf = 5; // first to 3 wins
 
   @override
@@ -62,23 +64,28 @@ class _GameScreenState extends State<GameScreen> {
     // Confetti on user win
     if (result.contains("Win")) {
       confettiController.play();
+      winStreak++;
+    } else {
+      winStreak = 0;
     }
 
     // Check best-of-5
     if (userScore == (bestOf / 2).ceil() ||
         computerScore == (bestOf / 2).ceil()) {
+      String matchWinner = userScore > computerScore
+          ? "You Won the Match! 🎉"
+          : "Computer Won the Match! 🤖";
       setState(() {
-        result = userScore > computerScore
-            ? "You Won the Match! 🎉"
-            : "Computer Won the Match! 🤖";
+        result = matchWinner;
       });
+
+      // Add to leaderboard if user won
+      if (userScore > computerScore) Leaderboard.addScore(userScore);
     }
   }
 
   String determineWinner(String user, String computer) {
-    if (user == computer) {
-      return "It's a Draw!";
-    }
+    if (user == computer) return "It's a Draw!";
     if ((user == '🪨' && computer == '✂️') ||
         (user == '📄' && computer == '🪨') ||
         (user == '✂️' && computer == '📄')) {
@@ -97,6 +104,7 @@ class _GameScreenState extends State<GameScreen> {
       userChoice = '';
       computerChoice = '';
       result = 'Game Reset! Make your move!';
+      winStreak = 0;
     });
     confettiController.stop();
   }
@@ -150,7 +158,11 @@ class _GameScreenState extends State<GameScreen> {
                     ],
                   ),
 
-                  ScoreCard(userScore: userScore, computerScore: computerScore),
+                  ScoreCard(
+                    userScore: userScore,
+                    computerScore: computerScore,
+                    winStreak: winStreak,
+                  ),
 
                   Column(
                     children: [
@@ -208,6 +220,16 @@ class _GameScreenState extends State<GameScreen> {
                     child: const Text(
                       "Reset Game",
                       style: TextStyle(fontSize: 16, color: Colors.white),
+                    ),
+                  ),
+
+                  // Leaderboard display
+                  const SizedBox(height: 10),
+                  Text(
+                    "Leaderboard: ${Leaderboard.highScores.join(', ')}",
+                    style: const TextStyle(
+                      color: Colors.yellowAccent,
+                      fontSize: 16,
                     ),
                   ),
                 ],

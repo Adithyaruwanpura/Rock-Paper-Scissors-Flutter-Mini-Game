@@ -1,12 +1,19 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../widgets/score_card.dart';
 import '../widgets/game_button.dart';
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final VoidCallback toggleTheme;
+  final bool isDarkMode;
+
+  const GameScreen({
+    super.key,
+    required this.toggleTheme,
+    required this.isDarkMode,
+  });
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -23,7 +30,7 @@ class _GameScreenState extends State<GameScreen> {
 
   int userScore = 0;
   int computerScore = 0;
-  final int bestOf = 5; // Best of 5 mode
+  final int bestOf = 5; // first to 3 wins
 
   @override
   void initState() {
@@ -47,15 +54,17 @@ class _GameScreenState extends State<GameScreen> {
     String soundFile = 'assets/sounds/draw.mp3';
     if (result.contains("Win")) {
       soundFile = 'assets/sounds/win.mp3';
-    } else if (result.contains("Computer"))
+    } else if (result.contains("Computer")) {
       soundFile = 'assets/sounds/lose.mp3';
-
+    }
     await audioPlayer.play(AssetSource(soundFile));
 
-    // Trigger confetti on user win
-    if (result.contains("Win")) confettiController.play();
+    // Confetti on user win
+    if (result.contains("Win")) {
+      confettiController.play();
+    }
 
-    // Check best of 5
+    // Check best-of-5
     if (userScore == (bestOf / 2).ceil() ||
         computerScore == (bestOf / 2).ceil()) {
       setState(() {
@@ -67,7 +76,9 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   String determineWinner(String user, String computer) {
-    if (user == computer) return "It's a Draw!";
+    if (user == computer) {
+      return "It's a Draw!";
+    }
     if ((user == '🪨' && computer == '✂️') ||
         (user == '📄' && computer == '🪨') ||
         (user == '✂️' && computer == '📄')) {
@@ -102,9 +113,11 @@ class _GameScreenState extends State<GameScreen> {
       body: Stack(
         children: [
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF4e73df), Color(0xFF1cc88a)],
+                colors: widget.isDarkMode
+                    ? [Colors.grey[900]!, Colors.black]
+                    : [Color(0xFF4e73df), Color(0xFF1cc88a)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -113,13 +126,28 @@ class _GameScreenState extends State<GameScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  const Text(
-                    "Rock Paper Scissors",
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(width: 50),
+                      const Text(
+                        "Rock Paper Scissors",
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      IconButton(
+                        icon: Icon(
+                          widget.isDarkMode
+                              ? Icons.wb_sunny
+                              : Icons.nightlight_round,
+                          color: Colors.white,
+                        ),
+                        onPressed: widget.toggleTheme,
+                      ),
+                    ],
                   ),
 
                   ScoreCard(userScore: userScore, computerScore: computerScore),
@@ -186,6 +214,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
+
           // Confetti
           Align(
             alignment: Alignment.topCenter,

@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 class ScoreCard extends StatelessWidget {
   final int userScore;
   final int computerScore;
+  final int winStreak;
 
   const ScoreCard({
     super.key,
     required this.userScore,
     required this.computerScore,
+    required this.winStreak,
   });
 
   @override
@@ -16,7 +18,7 @@ class ScoreCard extends StatelessWidget {
       elevation: 8,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
         child: Column(
           children: [
             const Text(
@@ -24,10 +26,14 @@ class ScoreCard extends StatelessWidget {
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            Text("You: $userScore", style: const TextStyle(fontSize: 18)),
             Text(
-              "Computer: $computerScore",
+              "You: $userScore  |  Computer: $computerScore",
               style: const TextStyle(fontSize: 18),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              "Win Streak: $winStreak",
+              style: const TextStyle(fontSize: 16, color: Colors.green),
             ),
           ],
         ),

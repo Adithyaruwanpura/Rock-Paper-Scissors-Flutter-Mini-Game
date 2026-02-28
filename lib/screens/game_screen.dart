@@ -53,11 +53,12 @@ class _GameScreenState extends State<GameScreen> {
     });
 
     // Play sound
-    String soundFile = ' sounds/draw.mp3';
-    if (result.contains("Win"))
-      soundFile = ' sounds/win.mp3';
-    else if (result.contains("Computer"))
-      soundFile = ' sounds/lose.mp3';
+    String soundFile = 'sounds/draw.mp3';
+    if (result.contains("Win")) {
+      soundFile = 'sounds/win.mp3';
+    } else if (result.contains("Computer")) {
+      soundFile = 'sounds/lose.mp3';
+    }
     await audioPlayer.play(AssetSource(soundFile));
 
     // Confetti on user win
